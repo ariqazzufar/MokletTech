@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendaftaran Tim KIK</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'kik-bg': '#cfdbd5',
+            'kik-card': '#e8eddf',
+            'kik-accent': '#f5cb5c',
+            'kik-text-dark': '#242423',
+            'kik-text-light': '#333533',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-kik-bg min-h-screen flex items-center justify-center p-6 font-sans text-kik-text-dark">
+
+  <div class="w-full max-w-lg bg-kik-card rounded-2xl shadow-xl p-8 transform transition-all hover:scale-[1.01]">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl font-bold mb-2">Pendaftaran Tim KIK</h1>
+      <p class="text-kik-text-light text-sm">Daftarkan tim dan anggota kamu untuk kompetisi.</p>
+    </div>
+
+    <form id="kikForm" class="space-y-5">
+      <!-- Input Nama Tim -->
+      <div>
+        <label for="teamName" class="block text-sm font-semibold mb-1">Nama Tim</label>
+        <input type="text" id="teamName" name="teamName" required 
+          class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kik-accent focus:border-transparent transition duration-200"
+          placeholder="Masukkan nama tim hebatmu">
+      </div>
+
+      <!-- Input Anggota 1 -->
+      <div>
+        <label for="member1" class="block text-sm font-semibold mb-1">Nama Anggota 1</label>
+        <input type="text" id="member1" name="member1" required 
+          class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kik-accent focus:border-transparent transition duration-200"
+          placeholder="Nama lengkap anggota 1">
+      </div>
+
+      <!-- Input Anggota 2 -->
+      <div>
+        <label for="member2" class="block text-sm font-semibold mb-1">Nama Anggota 2</label>
+        <input type="text" id="member2" name="member2" required 
+          class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kik-accent focus:border-transparent transition duration-200"
+          placeholder="Nama lengkap anggota 2">
+      </div>
+
+      <!-- Pesan Status -->
+      <div id="statusMessage" class="hidden p-3 rounded-lg text-sm font-semibold text-center"></div>
+
+      <!-- Tombol Submit -->
+      <button type="submit" id="submitBtn" 
+        class="w-full bg-kik-accent text-kik-text-dark font-bold text-lg py-3 rounded-lg hover:bg-yellow-400 focus:outline-none focus:ring-4 focus:ring-yellow-200 transition duration-300 flex justify-center items-center">
+        <span id="btnText">Daftarkan Tim</span>
+        <!-- Spinner SVG -->
+        <svg id="btnSpinner" class="hidden animate-spin ml-2 h-5 w-5 text-kik-text-dark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // Ganti URL ini dengan URL Web App dari Google Apps Script kamu
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw3VB_ODeET6x05fP-ubGTVVfKTgzaG-niDra_Mo0pu6gRaneIqCHmNffiKPY53gGdc1Q/exec'; 
+    const form = document.getElementById('kikForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const statusMessage = document.getElementById('statusMessage');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      
+      // UX Loading State
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+      btnText.textContent = 'Memproses...';
+      btnSpinner.classList.remove('hidden');
+      statusMessage.classList.add('hidden');
+
+      const formData = new FormData(form);
+scriptURL
+      fetch(scriptURL, { method: 'POST', body: formData })
+        .then(response => {
+          // UX Success State
+          statusMessage.textContent = "Pendaftaran berhasil! Semoga sukses.";
+          statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-green-100 text-green-800";
+          form.reset();
+        })
+        .catch(error => {
+          // UX Error State
+          statusMessage.textContent = "Terjadi kesalahan. Silakan coba lagi.";
+          statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-red-100 text-red-800";
+          console.error('Error!', error.message);
+        })
+        .finally(() => {
+          // Reset Button State
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+          btnText.textContent = 'Daftarkan Tim';
+          btnSpinner.classList.add('hidden');
+        });
+    });
+  </script>
+</body>
+</html>
