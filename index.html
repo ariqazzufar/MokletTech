@@ -21,12 +21,12 @@
     }
   </script>
 </head>
-<body class="bg-kik-bg min-h-screen flex items-center justify-center p-6 font-sans text-kik-text-dark">
+<body class="bg-kik-bg min-h-screen flex items-center justify-center p-6 font-sans text-kik-text-dark py-12">
 
   <div class="w-full max-w-lg bg-kik-card rounded-2xl shadow-xl p-8 transform transition-all hover:scale-[1.01]">
     <div class="text-center mb-8">
       <h1 class="text-3xl font-bold mb-2">Pendaftaran Tim KIK</h1>
-      <p class="text-kik-text-light text-sm">Daftarkan tim dan anggota kamu untuk kompetisi.</p>
+      <p class="text-kik-text-light text-sm">Daftarkan tim, anggota, dan produk inovasimu.</p>
     </div>
 
     <form id="kikForm" class="space-y-5">
@@ -38,12 +38,12 @@
           placeholder="Masukkan nama tim hebatmu">
       </div>
 
-      <!-- Input Anggota 1 -->
+      <!-- Input Anggota 1 (Ketua) -->
       <div>
-        <label for="member1" class="block text-sm font-semibold mb-1">Nama Anggota 1</label>
+        <label for="member1" class="block text-sm font-semibold mb-1">Nama Anggota 1 (Ketua)</label>
         <input type="text" id="member1" name="member1" required 
           class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kik-accent focus:border-transparent transition duration-200"
-          placeholder="Nama lengkap anggota 1">
+          placeholder="Nama lengkap ketua tim">
       </div>
 
       <!-- Input Anggota 2 -->
@@ -54,12 +54,39 @@
           placeholder="Nama lengkap anggota 2">
       </div>
 
+      <!-- Input Nomor Telepon -->
+      <div>
+        <label for="nomorTelepon" class="block text-sm font-semibold mb-1">Nomor Telepon Ketua</label>
+        <input type="tel" id="nomorTelepon" name="nomorTelepon" required 
+          class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kik-accent focus:border-transparent transition duration-200"
+          placeholder="Contoh: 081234567890">
+      </div>
+
+      <!-- Input Bidang Produk (Select/Dropdown) -->
+      <div>
+        <label for="bidangProduk" class="block text-sm font-semibold mb-1">Bidang Produk</label>
+        <select id="bidangProduk" name="bidangProduk" required
+          class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kik-accent focus:border-transparent transition duration-200">
+          <option value="" disabled selected>Pilih salah satu...</option>
+          <option value="FnB">Food and Beverage (FnB)</option>
+          <option value="Jasa">Jasa</option>
+        </select>
+      </div>
+
+      <!-- Input Nama Produk -->
+      <div>
+        <label for="namaProduk" class="block text-sm font-semibold mb-1">Nama Produk</label>
+        <input type="text" id="namaProduk" name="namaProduk" required 
+          class="w-full px-4 py-3 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-kik-accent focus:border-transparent transition duration-200"
+          placeholder="Masukkan nama produk atau layananmu">
+      </div>
+
       <!-- Pesan Status -->
       <div id="statusMessage" class="hidden p-3 rounded-lg text-sm font-semibold text-center"></div>
 
       <!-- Tombol Submit -->
       <button type="submit" id="submitBtn" 
-        class="w-full bg-kik-accent text-kik-text-dark font-bold text-lg py-3 rounded-lg hover:bg-yellow-400 focus:outline-none focus:ring-4 focus:ring-yellow-200 transition duration-300 flex justify-center items-center">
+        class="w-full bg-kik-accent text-kik-text-dark font-bold text-lg py-3 rounded-lg hover:bg-yellow-400 focus:outline-none focus:ring-4 focus:ring-yellow-200 transition duration-300 flex justify-center items-center mt-4">
         <span id="btnText">Daftarkan Tim</span>
         <!-- Spinner SVG -->
         <svg id="btnSpinner" class="hidden animate-spin ml-2 h-5 w-5 text-kik-text-dark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -71,7 +98,7 @@
   </div>
 
   <script>
-    // Ganti URL ini dengan URL Web App dari Google Apps Script kamu
+    // PASTIKAN URL DIGANTI DENGAN URL WEB APP BARU SETELAH UPDATE APPS SCRIPT
     const scriptURL = 'https://script.google.com/macros/s/AKfycbw3VB_ODeET6x05fP-ubGTVVfKTgzaG-niDra_Mo0pu6gRaneIqCHmNffiKPY53gGdc1Q/exec'; 
     const form = document.getElementById('kikForm');
     const submitBtn = document.getElementById('submitBtn');
@@ -82,7 +109,6 @@
     form.addEventListener('submit', e => {
       e.preventDefault();
       
-      // UX Loading State
       submitBtn.disabled = true;
       submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
       btnText.textContent = 'Memproses...';
@@ -90,22 +116,19 @@
       statusMessage.classList.add('hidden');
 
       const formData = new FormData(form);
-scriptURL
+
       fetch(scriptURL, { method: 'POST', body: formData })
         .then(response => {
-          // UX Success State
           statusMessage.textContent = "Pendaftaran berhasil! Semoga sukses.";
           statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-green-100 text-green-800";
           form.reset();
         })
         .catch(error => {
-          // UX Error State
           statusMessage.textContent = "Terjadi kesalahan. Silakan coba lagi.";
           statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-red-100 text-red-800";
           console.error('Error!', error.message);
         })
         .finally(() => {
-          // Reset Button State
           submitBtn.disabled = false;
           submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
           btnText.textContent = 'Daftarkan Tim';
