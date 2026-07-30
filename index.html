@@ -82,7 +82,7 @@
       </div>
 
       <!-- Pesan Status -->
-      <div id="statusMessage" class="hidden p-3 rounded-lg text-sm font-semibold text-center"></div>
+      <div id="statusMessage" class="hidden p-3 rounded-lg text-sm font-semibold text-center block"></div>
 
       <!-- Tombol Submit -->
       <button type="submit" id="submitBtn" 
@@ -109,23 +109,40 @@
     form.addEventListener('submit', e => {
       e.preventDefault();
       
+      const formData = new FormData(form);
+      let isFormValid = true;
+
+      // Validasi tambahan: cek apakah ada input yang hanya berisi spasi
+      for (let [key, value] of formData.entries()) {
+        if (value.trim() === '') {
+          isFormValid = false;
+          break;
+        }
+      }
+
+      if (!isFormValid) {
+        statusMessage.textContent = "Harap isi semua kolom dengan benar. Tidak boleh hanya berisi spasi.";
+        statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-red-100 text-red-800 block mb-4";
+        statusMessage.classList.remove('hidden');
+        return; // Menghentikan proses pengiriman form
+      }
+
+      // Jika lolos validasi, lanjutkan proses fetch
       submitBtn.disabled = true;
       submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
       btnText.textContent = 'Memproses...';
       btnSpinner.classList.remove('hidden');
       statusMessage.classList.add('hidden');
 
-      const formData = new FormData(form);
-
       fetch(scriptURL, { method: 'POST', body: formData })
         .then(response => {
           statusMessage.textContent = "Pendaftaran berhasil! Semoga sukses.";
-          statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-green-100 text-green-800";
+          statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-green-100 text-green-800 block";
           form.reset();
         })
         .catch(error => {
           statusMessage.textContent = "Terjadi kesalahan. Silakan coba lagi.";
-          statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-red-100 text-red-800";
+          statusMessage.className = "p-3 rounded-lg text-sm font-semibold text-center bg-red-100 text-red-800 block";
           console.error('Error!', error.message);
         })
         .finally(() => {
@@ -133,6 +150,7 @@
           submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
           btnText.textContent = 'Daftarkan Tim';
           btnSpinner.classList.add('hidden');
+          statusMessage.classList.remove('hidden');
         });
     });
   </script>
